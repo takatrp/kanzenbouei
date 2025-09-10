@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>企業防衛×三共済×リスクマネジメント｜現場ワンページ試算ツール r5</title>
+<title>企業防衛×三共済×リスクマネジメント｜現場ワンページ試算ツール r6</title>
 <style>
   :root{
     --brand:#2f6f9f;
@@ -17,7 +17,6 @@
     --border:#e5e7eb;
     --shadow:0 2px 10px rgba(0,0,0,.06);
     --blue:#257dc0;
-    --yellow:#fff9db;
   }
   html,body{background:var(--bg);color:var(--ink);margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Helvetica Neue",Arial,sans-serif;line-height:1.5}
   .wrap{max-width:1120px;margin:0 auto;padding:18px}
@@ -50,12 +49,11 @@
   .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace}
   @media print{ header{position:static} .btn{display:none} .wrap{max-width:100%;padding:0 8mm} body{background:#fff} }
 
-  /* 標準保障額レイアウト（画像準拠） */
+  /* 標準保障額レイアウト（常に2カラム表示） */
   .std-box{border:2px solid var(--blue);border-radius:12px;overflow:hidden}
   .std-head{background:var(--blue);color:#fff;padding:10px 12px;font-weight:700;text-align:center}
   .std-desc{background:#eef6ff;padding:10px 12px;font-size:12px}
-  .std-cols{display:grid;grid-template-columns:1fr;gap:0}
-  @media(min-width:900px){ .std-cols{grid-template-columns:1fr 1fr} }
+  .std-cols{display:grid;grid-template-columns:1fr 1fr;gap:0} /* ←常時2カラム */
   .std-col{background:#fff7; padding:10px 12px;border-top:1px solid #cfe3f7}
   .std-col h3{margin:0 0 6px;font-size:14px}
   .std-col .body{background:#fff;border:1px solid #e6eff8;border-radius:8px;padding:10px}
@@ -70,7 +68,7 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>企業防衛 × 三共済 × リスクマネジメント｜現場ワンページ試算ツール <span class="pill">r5</span></h1>
+    <h1>企業防衛 × 三共済 × リスクマネジメント｜現場ワンページ試算ツール <span class="pill">r6</span></h1>
     <div class="small muted">面談の場で“すぐ概算”。保存は端末ローカル（ブラウザ内）。印刷/PDF出力可。</div>
   </div>
 </header>
@@ -216,15 +214,7 @@
       <div class="hint"><span id="actionTips" class="small">—</span></div>
     </section>
 
-    <!-- ⑦ 面談メモ -->
-    <section class="card">
-      <h2>⑦ 面談メモ</h2>
-      <textarea id="notes" rows="6" placeholder="合意事項・次回ToDo・提出物・BCP見直し等"></textarea>
-      <div class="hr"></div>
-      <button class="btn secondary" onclick="clearAll()">クリア</button>
-    </section>
-
-    <!-- ⑧ 標準保障額（画像準拠の完全版） -->
+    <!-- ⑧ 標準保障額（2カラム固定） -->
     <section class="card">
       <h2>⑧ 標準保障額（法人）</h2>
       <div class="std-box">
@@ -236,7 +226,7 @@
         <div class="std-cols">
           <!-- 左：企業防衛準備資金 -->
           <div class="std-col">
-            <h3>企業防衛準備資金 <span class="muted small">（円滑に事業を継続するために準備する資金）</span></h3>
+            <h3>企業防衛準備資金 <span class="muted small">（円滑に事業を継続するための資金）</span></h3>
             <div class="body">
               <div class="std-item">
                 <div class="std-no">①</div>
@@ -370,16 +360,24 @@
         </div>
       </div>
     </section>
+
+    <!-- （順を逆に）⑦ 面談メモを最後に配置 -->
+    <section class="card">
+      <h2>⑦ 面談メモ</h2>
+      <textarea id="notes" rows="6" placeholder="合意事項・次回ToDo・提出物・BCP見直し等"></textarea>
+      <div class="hr"></div>
+      <button class="btn secondary" onclick="clearAll()">クリア</button>
+    </section>
   </div>
 
   <section class="card">
     <h2>ご参考・留意事項</h2>
     <ul class="small">
-      <li>「標準保障額」の考え方：<b>企業防衛準備資金＋役員退職慰労金準備資金</b>（画像の構成・大同生命公開資料の説明に整合）。</li>
+      <li>「標準保障額」の考え方：<b>企業防衛準備資金＋役員退職慰労金準備資金</b>（公開資料の説明に整合）。</li>
       <li>納税準備の算定は簡易ロジック（方式A/B）を実装。実務は決算見込・約款・通達に基づき精緻化してください。</li>
       <li>就業障がい・重大疾病は別途指針に基づき算定（本ツールでは死亡時の目安中心）。</li>
       <li>データは端末ブラウザに保存（localStorage）。個人情報の取扱いに注意。</li>
-      <li>© Matsumoto Kaikei r5</li>
+      <li>© Matsumoto Kaikei r6</li>
     </ul>
   </section>
 
@@ -393,12 +391,7 @@
   const set = (id,txt) => { const el=document.getElementById(id); if(el) el.innerText = txt; };
 
   const roleMult = {"会長":2.8,"社長":3.2,"副社長":3.0,"専務":2.6,"常務":2.3,"取締役":2.0,"監査役":1.8};
-
-  function applyRoleMult(){
-    const role = document.getElementById('role').value;
-    const multEl = document.getElementById('mult');
-    if(multEl) multEl.value = String(roleMult[role] || 3.0);
-  }
+  function applyRoleMult(){ const role = document.getElementById('role').value; const el=document.getElementById('mult'); if(el) el.value = String(roleMult[role] || 3.0); }
 
   function recalc(){
     const taxRate = Math.max(0, val('taxRate'))/100;
@@ -449,7 +442,7 @@
     const status = document.getElementById('gapStatus'); status.className='muted';
     if(gap<=0){ status.textContent='（備え十分の可能性）'; status.classList.add('good'); } else if(gap <= fixed*1){ status.textContent='（あと約1か月分で概ね安定）'; status.classList.add('warn'); } else { status.textContent='（備え不足が大きい可能性）'; status.classList.add('bad'); }
 
-    // ---- 標準保障額（画像準拠） ----
+    // ---- 標準保障額（常時2カラム） ----
     // ①運転資金・固定費
     const std_opBase = Math.max(0,val('std_opBase'));
     const std_opMult = Math.max(0,val('std_opMult'));
@@ -473,8 +466,7 @@
     const std_taxRate = Math.max(0, val('std_taxRate'))/100;
     const base = Math.max(0, item1 + item2 + item3 - item4);
     let item5 = 0;
-    if(std_taxMode === 'A'){ item5 = base * std_taxRate; } // 単純加算
-    else { item5 = (1-std_taxRate) > 0 ? base * (std_taxRate/(1-std_taxRate)) : 0; } // 税引後充足
+    if(std_taxMode === 'A'){ item5 = base * std_taxRate; } else { item5 = (1-std_taxRate) > 0 ? base * (std_taxRate/(1-std_taxRate)) : 0; }
 
     const corpReserve = base + item5;
     set('std_base','¥'+fmt(Math.round(base)));
@@ -497,7 +489,7 @@
     const stdCover = corpReserve + familyReserve;
     set('stdCover','¥'+fmt(Math.round(stdCover)));
     const exDeath = Math.max(0,val('exDeath'));
-    const existPrep = cash + prepOther + exDeath; // ※④はすでに控除済
+    const existPrep = cash + prepOther + exDeath; // ※④は左で控除済
     set('existPrep','¥'+fmt(Math.round(existPrep)));
     const recCover = Math.max(stdCover - existPrep, 0);
     set('recCover','¥'+fmt(Math.round(recCover)));
