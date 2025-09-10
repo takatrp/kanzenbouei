@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企業防衛×三共済×リスクマネジメント｜現場ワンページ試算ツール r5</title>
+<style>
+  :root{
+    --brand:#2f6f9f;
+    --bg:#f7f9fb;
+    --ink:#1f2a37;
+    --muted:#6b7280;
+    --card:#ffffff;
+    --ok:#16a34a;
+    --warn:#d97706;
+    --bad:#dc2626;
+    --border:#e5e7eb;
+    --shadow:0 2px 10px rgba(0,0,0,.06);
+    --blue:#257dc0;
+    --yellow:#fff9db;
+  }
+  html,body{background:var(--bg);color:var(--ink);margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Helvetica Neue",Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:18px}
+  header{position:sticky;top:0;background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--border);z-index:10}
+  h1{font-size:20px;margin:10px 0;color:var(--brand)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:900px){ .grid{grid-template-columns:1fr 1fr} }
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:14px}
+  .card h2{font-size:16px;margin:0 0 6px;color:var(--ink)}
+  .sub{font-size:12px;color:var(--muted);margin-bottom:8px}
+  label{display:block;font-size:13px;margin:6px 0 2px}
+  input[type=number],input[type=text],select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:16px;background:#fff;outline:none}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .muted{color:var(--muted);font-size:12px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:#fff;color:var(--muted)}
+  .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--brand);color:#fff;background:var(--brand);text-decoration:none;cursor:pointer;font-size:14px}
+  .btn.secondary{background:#fff;color:var(--brand)}
+  .kpi{display:flex;align-items:center;gap:10px;margin:6px 0 0}
+  .kpi .num{font-weight:700;font-size:22px}
+  .good{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .footer{font-size:12px;color:var(--muted);padding:24px 0}
+  .small{font-size:12px}
+  .hr{border-top:1px dashed var(--border);margin:8px 0}
+  .chip{padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px}
+  .hint{font-size:12px;color:#36566e;background:#eef4f8;border:1px solid #d4e0ea;border-radius:8px;padding:8px}
+  .btk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(min-width:900px){ .btk{grid-template-columns:1fr 1fr 1fr 1fr} }
+  .caption{font-size:11px;color:#6b7280;margin-top:4px}
+  .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace}
+  @media print{ header{position:static} .btn{display:none} .wrap{max-width:100%;padding:0 8mm} body{background:#fff} }
+
+  /* 標準保障額レイアウト（画像準拠） */
+  .std-box{border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+  .std-head{background:var(--blue);color:#fff;padding:10px 12px;font-weight:700;text-align:center}
+  .std-desc{background:#eef6ff;padding:10px 12px;font-size:12px}
+  .std-cols{display:grid;grid-template-columns:1fr;gap:0}
+  @media(min-width:900px){ .std-cols{grid-template-columns:1fr 1fr} }
+  .std-col{background:#fff7; padding:10px 12px;border-top:1px solid #cfe3f7}
+  .std-col h3{margin:0 0 6px;font-size:14px}
+  .std-col .body{background:#fff;border:1px solid #e6eff8;border-radius:8px;padding:10px}
+  .std-item{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin:6px 0}
+  .std-no{font-weight:700;padding:2px 8px;border-radius:999px;background:#e6f0fb;color:#1b4b8c;min-width:2em;text-align:center}
+  .std-note{font-size:11px;color:#475569;margin:2px 0 0}
+  .std-sum{background:#fff;padding:10px;border:1px dashed #cfe3f7;border-radius:8px;margin-top:8px}
+  .std-sum b{font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>企業防衛 × 三共済 × リスクマネジメント｜現場ワンページ試算ツール <span class="pill">r5</span></h1>
+    <div class="small muted">面談の場で“すぐ概算”。保存は端末ローカル（ブラウザ内）。印刷/PDF出力可。</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- ① 基本 -->
+    <section class="card">
+      <h2>① 顧問先の基本</h2>
+      <div class="sub">最小限の入力で税効果・資金計画の概算を出します（単位：円）。</div>
+      <label>会社名/屋号</label>
+      <input id="corp" type="text" placeholder="（例）株式会社〇〇製作所">
+      <div class="row">
+        <div>
+          <label>決算月</label>
+          <input id="fye" type="number" min="1" max="12" value="12">
+        </div>
+        <div>
+          <label>法人税等の実効税率（%）</label>
+          <input id="taxRate" type="number" step="0.1" value="30.0">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>可動現預金（すぐ使える資金）</label>
+          <input id="cash" type="number" step="10000" value="0">
+        </div>
+        <div>
+          <label>月間固定費（家賃・人件費など）</label>
+          <input id="fixed" type="number" step="10000" value="0">
+        </div>
+      </div>
+      <div class="hint">ステップバック：1) リスク優先順位 2) 売掛最大 3) 退職金目標と期限 4) 退職金制度整合 5) BCP資金の標準月数</div>
+      <div class="hr"></div>
+      <div class="btk">
+        <button class="btn" onclick="save()">入力を保存</button>
+        <button class="btn secondary" onclick="load()">読込</button>
+        <button class="btn secondary" onclick="window.print()">印刷/PDF</button>
+        <span></span>
+      </div>
+    </section>
+
+    <!-- ② 三共済状況 -->
+    <section class="card">
+      <h2>② 三共済の加入状況</h2>
+      <div class="row">
+        <label class="chip"><input type="checkbox" id="chkSko"> 小規模企業共済（経営者）</label>
+        <label class="chip"><input type="checkbox" id="chkSafe"> 経営セーフティ共済（倒産防止）</label>
+      </div>
+      <div class="row">
+        <label class="chip"><input type="checkbox" id="chkChutai"> 中退共（従業員退職金）</label>
+        <label class="chip"><input type="checkbox" id="chkOther"> 企業防衛（保険等）</label>
+      </div>
+      <div class="muted small">主な条件：小規模＝所得控除／セーフティ＝損金・上限800万円・再加入2年制限／中退共＝事業主負担・損金・16区分（短時間2〜4千円特例）。</div>
+    </section>
+
+    <!-- ③ 小規模企業共済 -->
+    <section class="card">
+      <h2>③ 小規模企業共済（経営者退職金）</h2>
+      <div class="row">
+        <div>
+          <label>月額掛金（1,000～70,000｜500刻み）</label>
+          <input id="skoMonthly" type="number" min="1000" max="70000" step="500" value="70000">
+        </div>
+        <div>
+          <label>退職金目標（任意）</label>
+          <input id="skoGoal" type="number" step="100000" value="0">
+        </div>
+      </div>
+      <div class="kpi"><span class="pill">年額控除</span><span class="num" id="skoAnnual">-</span></div>
+      <div class="kpi"><span class="pill">概算節税（税率×年額掛金）</span><span class="num" id="skoTaxsave">-</span></div>
+      <div class="kpi"><span class="pill">単純積上げで目標到達まで</span><span class="num" id="skoYears">-</span><span class="muted">年</span></div>
+    </section>
+
+    <!-- ④ 経営セーフティ -->
+    <section class="card">
+      <h2>④ 経営セーフティ共済（倒産防止）</h2>
+      <div class="row">
+        <div>
+          <label>月額掛金（5,000～200,000｜5,000刻み）</label>
+          <input id="safeMonthly" type="number" min="5000" max="200000" step="5000" value="200000">
+        </div>
+        <div>
+          <label>売掛金最大残高（カバー目安）</label>
+          <input id="arMax" type="number" step="100000" value="0">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>既積立残高（任意）</label>
+          <input id="safeStock" type="number" step="10000" value="0">
+        </div>
+        <div>
+          <label>目標積立（上限800万円）</label>
+          <input id="safeGoal" type="number" step="100000" value="8000000">
+        </div>
+      </div>
+      <div class="kpi"><span class="pill">年額損金</span><span class="num" id="safeAnnual">-</span></div>
+      <div class="kpi"><span class="pill">概算節税</span><span class="num" id="safeTaxsave">-</span></div>
+      <div class="kpi"><span class="pill">目標達成まで</span><span class="num" id="safeMonths">-</span><span class="muted">か月</span></div>
+    </section>
+
+    <!-- ⑤ 中退共 -->
+    <section class="card">
+      <h2>⑤ 中退共（従業員退職金）</h2>
+      <div class="row">
+        <div>
+          <label>対象従業員数</label>
+          <input id="ctNum" type="number" min="0" step="1" value="0">
+        </div>
+        <div>
+          <label>掛金月額（16区分）</label>
+          <select id="ctMonthly">
+            <option value="5000">5,000</option><option value="6000">6,000</option><option value="7000">7,000</option><option value="8000">8,000</option><option value="9000">9,000</option><option value="10000">10,000</option><option value="12000">12,000</option><option value="14000">14,000</option><option value="16000">16,000</option><option value="18000">18,000</option><option value="20000">20,000</option><option value="22000">22,000</option><option value="24000">24,000</option><option value="26000">26,000</option><option value="28000">28,000</option><option value="30000">30,000</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi"><span class="pill">年額掛金（損金）</span><span class="num" id="ctAnnual">-</span></div>
+      <div class="kpi"><span class="pill">概算税効果</span><span class="num" id="ctTaxsave">-</span></div>
+      <div class="caption">短時間労働者は2,000/3,000/4,000円区分の特例あり（制度要件確認）。</div>
+    </section>
+
+    <!-- ⑥ ギャップ診断 -->
+    <section class="card">
+      <h2>⑥ 企業防衛ギャップ診断（簡易）</h2>
+      <div class="row3">
+        <div><label>緊急運転資金（月数）</label><input id="monthsBCP" type="number" step="1" value="3"></div>
+        <div><label>借入金残高</label><input id="loanBal" type="number" step="100000" value="0"></div>
+        <div><label>（任意）その他必要資金</label><input id="otherNeeds" type="number" step="100000" value="0"></div>
+      </div>
+      <div class="row3">
+        <div><label>返済割合（%）</label><input id="repayRatio" type="number" step="1" value="100"></div>
+        <div><label>納税準備 割合（%）</label><input id="taxPrepRatio" type="number" step="1" value="100"></div>
+        <div><label>（任意）売掛金毀損率（%）</label><input id="arLossRate" type="number" step="1" value="0"></div>
+      </div>
+      <div class="row">
+        <div><label>既存の備え（保険・共済等の受取見込）</label><input id="prepOther" type="number" step="100000" value="0"></div>
+        <div><label>売掛金最大残高（確認用）</label><input id="arMax2" type="number" step="100000" value="0"></div>
+      </div>
+      <div class="kpi"><span class="pill">必要資金合計</span><span class="num" id="needTotal">-</span></div>
+      <div class="kpi"><span class="pill">現在の備え（可動現預金＋その他）</span><span class="num" id="prepTotal">-</span></div>
+      <div class="kpi"><span class="pill">ギャップ</span><span class="num" id="gap">-</span><span id="gapStatus" class="muted"></span></div>
+      <div class="hint"><span id="actionTips" class="small">—</span></div>
+    </section>
+
+    <!-- ⑦ 面談メモ -->
+    <section class="card">
+      <h2>⑦ 面談メモ</h2>
+      <textarea id="notes" rows="6" placeholder="合意事項・次回ToDo・提出物・BCP見直し等"></textarea>
+      <div class="hr"></div>
+      <button class="btn secondary" onclick="clearAll()">クリア</button>
+    </section>
+
+    <!-- ⑧ 標準保障額（画像準拠の完全版） -->
+    <section class="card">
+      <h2>⑧ 標準保障額（法人）</h2>
+      <div class="std-box">
+        <div class="std-head">標準保障額（法人用）</div>
+        <div class="std-desc">
+          経営者や幹部社員の死亡時、就業障がい時（重度の身体障がい時）、ならびに重大疾病時に必要と想定される資金を、以下の基準で算定します。<br>
+          標準保障額＝<b>企業防衛準備資金</b>＋<b>役員退職慰労金準備資金</b>。
+        </div>
+        <div class="std-cols">
+          <!-- 左：企業防衛準備資金 -->
+          <div class="std-col">
+            <h3>企業防衛準備資金 <span class="muted small">（円滑に事業を継続するために準備する資金）</span></h3>
+            <div class="body">
+              <div class="std-item">
+                <div class="std-no">①</div>
+                <div>
+                  <b>運転資金・固定費</b>
+                  <div class="two">
+                    <div><label>運転資金（基準）</label><input id="std_opBase" type="number" step="100000" value="0"></div>
+                    <div><label>必要倍率</label><input id="std_opMult" type="number" step="0.1" value="1.0"></div>
+                  </div>
+                  <div class="two" style="margin-top:6px">
+                    <div><label>固定費（月額）</label><input id="std_fixed" type="number" step="10000" value="0" placeholder="上段の固定費と連動"></div>
+                    <div><label>必要月数</label><input id="std_fixedMon" type="number" step="1" value="3"></div>
+                  </div>
+                  <div class="std-note">計算：運転資金×必要倍率 ＋ 固定費（月額）×必要月数</div>
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">②</div>
+                <div>
+                  <b>借入金返済資金</b>
+                  <div class="two">
+                    <div><label>借入金残高</label><input id="std_loanBal" type="number" step="100000" value="0"></div>
+                    <div><label>必要返済割合（%）</label><input id="std_repayRatio" type="number" step="1" value="100"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">③</div>
+                <div>
+                  <b>その他の負債</b>
+                  <input id="std_otherDebt" type="number" step="100000" value="0">
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">④</div>
+                <div>
+                  <b>現金化可能な資産</b> <span class="muted">(減算項目)</span>
+                  <input id="std_liquidAsset" type="number" step="100000" value="0">
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">⑤</div>
+                <div>
+                  <b>納税準備資金</b>
+                  <div class="two">
+                    <div>
+                      <label>算定方式</label>
+                      <select id="std_taxMode">
+                        <option value="A">A：単純加算（(①+②+③−④) × 税率）</option>
+                        <option value="B">B：税引後充足（(①+②+③−④) × 税率 / (1−税率)）</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>実効税率（%）</label>
+                      <input id="std_taxRate" type="number" step="0.1" value="30.0">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="std-sum">
+                <div>基礎額（①＋②＋③−④）：<b id="std_base">-</b></div>
+                <div>納税準備資金（⑤）：<b id="std_taxFund">-</b></div>
+                <div><b>企業防衛準備資金 合計</b>：<b id="std_corpReserve">-</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：役員退職慰労金準備資金 -->
+          <div class="std-col">
+            <h3>役員退職慰労金準備資金 <span class="muted small">（遺族のために準備する資金）</span></h3>
+            <div class="body">
+              <div class="std-item">
+                <div class="std-no">⑥</div>
+                <div>
+                  <b>役員退職慰労金</b>
+                  <div class="two">
+                    <div><label>報酬月額</label><input id="payMonthly" type="number" step="10000" value="0"></div>
+                    <div><label>在任年数</label><input id="years" type="number" min="0" step="1" value="0"></div>
+                  </div>
+                  <div class="two" style="margin-top:6px">
+                    <div>
+                      <label>功績倍率</label>
+                      <select id="mult">
+                        <option value="1.5">1.5</option><option value="1.8">1.8</option><option value="2.0">2.0</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.8">2.8</option><option value="3.0">3.0</option><option value="3.2" selected>3.2</option><option value="3.4">3.4</option><option value="3.6">3.6</option><option value="3.8">3.8</option><option value="4.0">4.0</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>役職（初期倍率）</label>
+                      <select id="role">
+                        <option value="社長">社長</option><option value="会長">会長</option><option value="副社長">副社長</option><option value="専務">専務</option><option value="常務">常務</option><option value="取締役">取締役（常勤）</option><option value="監査役">監査役</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">⑦</div>
+                <div>
+                  <b>功労加算</b>
+                  <select id="meritAdd"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option></select>
+                </div>
+              </div>
+              <div class="std-item">
+                <div class="std-no">⑧</div>
+                <div>
+                  <b>弔慰金</b>
+                  <select id="mourMonth"><option value="0">0</option><option value="6">6（業務外の死亡 非課税目安）</option><option value="36">36（業務上の死亡 非課税目安）</option></select>
+                </div>
+              </div>
+              <div class="std-sum">
+                <div>退職慰労金（⑥）：<b id="retBase">-</b></div>
+                <div>功労加算（⑦）：<b id="retAdd">-</b></div>
+                <div>弔慰金（⑧）：<b id="mourYen">-</b></div>
+                <div><b>社外支出 合計</b>：<b id="familyReserve">-</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 合計 -->
+        <div class="std-col" style="border-top:1px solid #cfe3f7">
+          <div class="body" style="background:#fff">
+            <div class="two" style="margin-bottom:6px">
+              <div><label>既契約の死亡保障（合計）</label><input id="exDeath" type="number" step="100000" value="0"></div>
+              <div></div>
+            </div>
+            <div class="kpi"><span class="pill">標準保障額（概算）</span><span class="num" id="stdCover">-</span></div>
+            <div class="kpi"><span class="pill">既存準備（控除項目）</span><span class="num" id="existPrep">-</span><span class="muted small">※④は上記で控除済。ここでは可動現預金＋既存受取見込＋既契約死亡保障。</span></div>
+            <div class="kpi"><span class="pill">推奨保障額（目安＝標準−既存準備）</span><span class="num" id="recCover">-</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>ご参考・留意事項</h2>
+    <ul class="small">
+      <li>「標準保障額」の考え方：<b>企業防衛準備資金＋役員退職慰労金準備資金</b>（画像の構成・大同生命公開資料の説明に整合）。</li>
+      <li>納税準備の算定は簡易ロジック（方式A/B）を実装。実務は決算見込・約款・通達に基づき精緻化してください。</li>
+      <li>就業障がい・重大疾病は別途指針に基づき算定（本ツールでは死亡時の目安中心）。</li>
+      <li>データは端末ブラウザに保存（localStorage）。個人情報の取扱いに注意。</li>
+      <li>© Matsumoto Kaikei r5</li>
+    </ul>
+  </section>
+
+  <div class="footer">作成: ChatGPT（プロトタイプ）。</div>
+</main>
+
+<script>
+  // util
+  const fmt = v => (isNaN(v)?'-': Number(v).toLocaleString('ja-JP'));
+  const val = id => Number(document.getElementById(id).value || 0);
+  const set = (id,txt) => { const el=document.getElementById(id); if(el) el.innerText = txt; };
+
+  const roleMult = {"会長":2.8,"社長":3.2,"副社長":3.0,"専務":2.6,"常務":2.3,"取締役":2.0,"監査役":1.8};
+
+  function applyRoleMult(){
+    const role = document.getElementById('role').value;
+    const multEl = document.getElementById('mult');
+    if(multEl) multEl.value = String(roleMult[role] || 3.0);
+  }
+
+  function recalc(){
+    const taxRate = Math.max(0, val('taxRate'))/100;
+
+    // 小規模企業共済
+    let skoMonthly = Math.min(Math.max(val('skoMonthly'),1000),70000);
+    skoMonthly = Math.round(skoMonthly/500)*500;
+    const skoAnnual = skoMonthly*12;
+    const skoTaxsave = skoAnnual*taxRate;
+    const goal = val('skoGoal');
+    const yearsGoal = (skoMonthly>0 && goal>0) ? (goal / skoAnnual) : 0;
+    set('skoAnnual','¥'+fmt(skoAnnual)); set('skoTaxsave','¥'+fmt(Math.round(skoTaxsave))); set('skoYears', yearsGoal? yearsGoal.toFixed(1) : '-');
+
+    // 経営セーフティ共済
+    let safeMonthly = Math.min(Math.max(val('safeMonthly'),5000),200000);
+    safeMonthly = Math.round(safeMonthly/5000)*5000;
+    const safeAnnual = safeMonthly*12;
+    const safeTaxsave = safeAnnual*taxRate;
+    const safeStock = Math.max(0, val('safeStock'));
+    const safeGoal = Math.min(Math.max(val('safeGoal'),0),8000000);
+    const need = Math.max(safeGoal - safeStock, 0);
+    const months = safeMonthly>0 ? Math.ceil(need / safeMonthly) : 0;
+    set('safeAnnual','¥'+fmt(safeAnnual)); set('safeTaxsave','¥'+fmt(Math.round(safeTaxsave))); set('safeMonths', months? fmt(months) : '-');
+
+    // 中退共
+    const ctAnnual = Math.max(0,val('ctNum')) * Math.max(0,val('ctMonthly')) * 12;
+    const ctTaxsave = ctAnnual * taxRate;
+    set('ctAnnual','¥'+fmt(ctAnnual)); set('ctTaxsave','¥'+fmt(Math.round(ctTaxsave)));
+
+    // ギャップ（簡易）
+    const fixed = Math.max(0,val('fixed'));
+    const monthsBCP = Math.max(0,val('monthsBCP'));
+    const opFundSimple = fixed * monthsBCP;
+    const loanBal = Math.max(0,val('loanBal'));
+    const repayRatio = Math.min(Math.max(val('repayRatio'),0),100)/100;
+    const debtFundSimple = loanBal * repayRatio;
+    const taxPrepRatio = Math.min(Math.max(val('taxPrepRatio'),0),100)/100;
+    const taxFundSimple = (opFundSimple + debtFundSimple) * taxPrepRatio * taxRate;
+    const arLossRate = Math.min(Math.max(val('arLossRate'),0),100)/100;
+    const arMax2 = Math.max(0,val('arMax2'));
+    const otherNeeds = Math.max(0,val('otherNeeds'));
+    const cash = Math.max(0,val('cash'));
+    const prepOther = Math.max(0,val('prepOther'));
+    const needTotal = opFundSimple + debtFundSimple + taxFundSimple + otherNeeds + (arMax2*arLossRate);
+    const prepTotal = cash + prepOther;
+    const gap = Math.max(needTotal - prepTotal, 0);
+    set('needTotal','¥'+fmt(Math.round(needTotal))); set('prepTotal','¥'+fmt(Math.round(prepTotal))); set('gap','¥'+fmt(Math.round(gap)));
+    const status = document.getElementById('gapStatus'); status.className='muted';
+    if(gap<=0){ status.textContent='（備え十分の可能性）'; status.classList.add('good'); } else if(gap <= fixed*1){ status.textContent='（あと約1か月分で概ね安定）'; status.classList.add('warn'); } else { status.textContent='（備え不足が大きい可能性）'; status.classList.add('bad'); }
+
+    // ---- 標準保障額（画像準拠） ----
+    // ①運転資金・固定費
+    const std_opBase = Math.max(0,val('std_opBase'));
+    const std_opMult = Math.max(0,val('std_opMult'));
+    const std_fixed = Math.max(0, val('std_fixed') || fixed); // デフォルトは上段の固定費
+    const std_fixedMon = Math.max(0,val('std_fixedMon') || monthsBCP);
+    const item1 = std_opBase * std_opMult + std_fixed * std_fixedMon;
+
+    // ②借入金返済資金
+    const std_loanBal = Math.max(0,val('std_loanBal') || loanBal);
+    const std_repayRatio = Math.min(Math.max(val('std_repayRatio'),0),100)/100;
+    const item2 = std_loanBal * std_repayRatio;
+
+    // ③その他の負債
+    const item3 = Math.max(0,val('std_otherDebt'));
+
+    // ④現金化可能な資産（減算）
+    const item4 = Math.max(0,val('std_liquidAsset'));
+
+    // ⑤納税準備資金
+    const std_taxMode = document.getElementById('std_taxMode').value;
+    const std_taxRate = Math.max(0, val('std_taxRate'))/100;
+    const base = Math.max(0, item1 + item2 + item3 - item4);
+    let item5 = 0;
+    if(std_taxMode === 'A'){ item5 = base * std_taxRate; } // 単純加算
+    else { item5 = (1-std_taxRate) > 0 ? base * (std_taxRate/(1-std_taxRate)) : 0; } // 税引後充足
+
+    const corpReserve = base + item5;
+    set('std_base','¥'+fmt(Math.round(base)));
+    set('std_taxFund','¥'+fmt(Math.round(item5)));
+    set('std_corpReserve','¥'+fmt(Math.round(corpReserve)));
+
+    // ⑥〜⑧ 社外支出
+    const payMonthly = Math.max(0,val('payMonthly'));
+    const years = Math.max(0,val('years'));
+    const mult = Number(document.getElementById('mult').value || 0);
+    const retBase = payMonthly * years * mult;
+    const meritAdd = Math.min(Math.max(Number(document.getElementById('meritAdd').value || 0),0),100)/100;
+    const retAdd = retBase * meritAdd;
+    const mourMonth = Number(document.getElementById('mourMonth').value || 0);
+    const mourYen = payMonthly * mourMonth;
+    const familyReserve = retBase + retAdd + mourYen;
+    set('retBase','¥'+fmt(Math.round(retBase))); set('retAdd','¥'+fmt(Math.round(retAdd))); set('mourYen','¥'+fmt(Math.round(mourYen))); set('familyReserve','¥'+fmt(Math.round(familyReserve)));
+
+    // 標準保障額・推奨保障額
+    const stdCover = corpReserve + familyReserve;
+    set('stdCover','¥'+fmt(Math.round(stdCover)));
+    const exDeath = Math.max(0,val('exDeath'));
+    const existPrep = cash + prepOther + exDeath; // ※④はすでに控除済
+    set('existPrep','¥'+fmt(Math.round(existPrep)));
+    const recCover = Math.max(stdCover - existPrep, 0);
+    set('recCover','¥'+fmt(Math.round(recCover)));
+  }
+
+  function save(){
+    const ids = [
+      'corp','fye','taxRate','cash','fixed',
+      'chkSko','chkSafe','chkChutai','chkOther',
+      'skoMonthly','skoGoal',
+      'safeMonthly','arMax','safeStock','safeGoal',
+      'ctNum','ctMonthly',
+      'monthsBCP','loanBal','otherNeeds','repayRatio','taxPrepRatio','arLossRate','prepOther','arMax2',
+      'notes',
+      'std_opBase','std_opMult','std_fixed','std_fixedMon','std_loanBal','std_repayRatio','std_otherDebt','std_liquidAsset','std_taxMode','std_taxRate',
+      'payMonthly','years','mult','role','meritAdd','mourMonth','exDeath'
+    ];
+    const data = {};
+    ids.forEach(id=>{ const el = document.getElementById(id); data[id] = (el && el.type==='checkbox') ? el.checked : (el ? el.value : null); });
+    localStorage.setItem('tkc_defense_tool', JSON.stringify(data));
+    alert('保存しました（この端末のブラウザ内）。');
+  }
+
+  function load(){
+    const raw = localStorage.getItem('tkc_defense_tool');
+    if(!raw){ alert('保存データがありません'); return; }
+    const data = JSON.parse(raw);
+    Object.keys(data).forEach(id=>{ const el = document.getElementById(id); if(!el) return; if(el.type==='checkbox'){ el.checked = data[id]; } else { el.value = data[id]; } });
+    applyRoleMult();
+    recalc();
+  }
+
+  function clearAll(){
+    if(!confirm('全入力を消去しますか？（保存データは残ります）')) return;
+    document.querySelectorAll('input, textarea, select').forEach(el=>{
+      if(el.type==='checkbox'){ el.checked = false; }
+      else if(el.id==='fye'){ el.value = 12; }
+      else if(el.id==='taxRate'){ el.value = 30.0; }
+      else if(el.id==='skoMonthly'){ el.value = 70000; }
+      else if(el.id==='safeMonthly'){ el.value = 200000; }
+      else if(el.id==='monthsBCP'){ el.value = 3; }
+      else if(el.id==='repayRatio'){ el.value = 100; }
+      else if(el.id==='taxPrepRatio'){ el.value = 100; }
+      else if(el.id==='arLossRate'){ el.value = 0; }
+      else if(el.id==='std_opMult'){ el.value = 1.0; }
+      else if(el.id==='std_fixedMon'){ el.value = 3; }
+      else if(el.id==='std_taxMode'){ el.value = 'A'; }
+      else if(el.id==='std_taxRate'){ el.value = 30.0; }
+      else if(el.id==='role'){ el.value = '社長'; }
+      else if(el.id==='mult'){ el.value = '3.2'; }
+      else if(el.id==='meritAdd'){ el.value = '0'; }
+      else if(el.id==='mourMonth'){ el.value = '0'; }
+      else{ el.value = ''; }
+    });
+    applyRoleMult();
+    recalc();
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    // 初期連動：固定費と月数を標準欄に反映
+    const fixed = document.getElementById('fixed');
+    const monthsBCP = document.getElementById('monthsBCP');
+    if(document.getElementById('std_fixed')) document.getElementById('std_fixed').value = fixed.value;
+    if(document.getElementById('std_fixedMon')) document.getElementById('std_fixedMon').value = monthsBCP.value;
+
+    applyRoleMult();
+    recalc();
+    document.getElementById('role').addEventListener('change', applyRoleMult);
+    document.addEventListener('input', recalc);
+  });
+</script>
+</body>
+</html>
